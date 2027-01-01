@@ -32,26 +32,26 @@ export default function PhantomAI() {
 
       {/* Messages */}
       <div style={{
-        flex:1, background:'#0b1019', border:'1px solid #141e2e',
+        flex:1, background:'#111a2e', border:'1px solid #1e2a47',
         borderRadius:'11px 11px 0 0', padding:'14px',
         overflowY:'auto', display:'flex', flexDirection:'column', gap:'10px'
       }}>
         {msgs.map((m,i) => (
           <div key={i} style={{
             alignSelf: m.role==='user' ? 'flex-end' : 'flex-start',
-            maxWidth:'80%', padding:'9px 13px', borderRadius:'10px',
-            background: m.role==='user' ? 'rgba(0,229,255,.13)' : '#111927',
-            border: m.role==='user' ? '1px solid rgba(0,229,255,.28)' : '1px solid #141e2e',
+            maxWidth:'80%', padding:'9px 13px', borderRadius:'6px',
+            background: m.role==='user' ? 'rgba(91,157,255,.13)' : '#111927',
+            border: m.role==='user' ? '1px solid rgba(91,157,255,.28)' : '1px solid #1e2a47',
             fontSize:'13px', lineHeight:1.55
           }}>
-            <div style={{ fontSize:'10px', color:'#3a4e63', marginBottom:'3px', textTransform:'uppercase' }}>
+            <div style={{ fontSize:'10px', color:'#75819a', marginBottom:'3px', textTransform:'uppercase' }}>
               {m.role==='user' ? 'You' : 'PHANTOM AI'}
             </div>
             {m.text}
           </div>
         ))}
         {loading && (
-          <div style={{ alignSelf:'flex-start', color:'#4a6278', fontSize:'12px' }}>
+          <div style={{ alignSelf:'flex-start', color:'#8d99ad', fontSize:'12px' }}>
             Thinking...
           </div>
         )}
@@ -60,7 +60,7 @@ export default function PhantomAI() {
       {/* Input */}
       <div style={{
         display:'flex', gap:'9px', padding:'12px',
-        background:'#0b1019', border:'1px solid #141e2e',
+        background:'#111a2e', border:'1px solid #1e2a47',
         borderTop:'none', borderRadius:'0 0 11px 11px'
       }}>
         <input
@@ -69,13 +69,13 @@ export default function PhantomAI() {
           onKeyDown={e => e.key==='Enter' && send()}
           placeholder="Ask anything about your network..."
           style={{
-            flex:1, background:'#0d1420', border:'1px solid #1a2840',
-            borderRadius:'8px', padding:'9px 13px', color:'#dde4ef',
+            flex:1, background:'#0d1420', border:'1px solid #323c4e',
+            borderRadius:'8px', padding:'9px 13px', color:'#e9edf3',
             fontSize:'13.5px', outline:'none'
           }}
         />
         <button onClick={send} disabled={loading} style={{
-          background:'#00e5ff', color:'#000', border:'none',
+          background:'#3d8bff', color:'#000', border:'none',
           borderRadius:'8px', padding:'9px 18px',
           fontWeight:700, cursor:'pointer', fontSize:'13px'
         }}>Send</button>

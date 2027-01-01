@@ -25,19 +25,19 @@ interface NetworkDevice {
 
 function getDeviceIcon(device: NetworkDevice): string {
   const h = (device.hostname + (device.vendor || '')).toLowerCase()
-  if (h.includes('router') || device.ip.endsWith('.1'))  return '🌐'
-  if (h.includes('phone') || h.includes('android') || h.includes('mobile')) return '📱'
-  if (h.includes('tv') || h.includes('samsung') || h.includes('lg'))        return '📺'
-  if (h.includes('printer'))                                                 return '🖨️'
-  return '💻'
+  if (h.includes('router') || device.ip.endsWith('.1'))  return ''
+  if (h.includes('phone') || h.includes('android') || h.includes('mobile')) return ''
+  if (h.includes('tv') || h.includes('samsung') || h.includes('lg'))        return ''
+  if (h.includes('printer'))                                                 return ''
+  return ''
 }
 
 function getDeviceColor(device: NetworkDevice): string {
   const h = (device.hostname + (device.vendor || '')).toLowerCase()
-  if (device.ip.endsWith('.1'))                                               return '#00e5ff'
-  if (h.includes('phone') || h.includes('android') || h.includes('mobile')) return '#8b5cf6'
-  if (h.includes('tv') || h.includes('samsung'))                             return '#10d98a'
-  return '#8b5cf6'
+  if (device.ip.endsWith('.1'))                                               return '#3d8bff'
+  if (h.includes('phone') || h.includes('android') || h.includes('mobile')) return '#7f8cf5'
+  if (h.includes('tv') || h.includes('samsung'))                             return '#3ecf8e'
+  return '#7f8cf5'
 }
 
 export default function NetworkMap() {
@@ -86,7 +86,7 @@ export default function NetworkMap() {
       const list = devicesRef.current
       if (list.length === 0) {
         return [
-          { l: '🌐 Scanning...', x: cx, y: cy, c: '#475569', r: 22 }
+          { l: 'Scanning...', x: cx, y: cy, c: '#475569', r: 22 }
         ]
       }
       return list.map((d, i) => {
@@ -104,7 +104,7 @@ export default function NetworkMap() {
     }
 
     const pkts: any[]   = []
-    const colors        = ['#00e5ff', '#8b5cf6', '#10d98a', '#fbbf24']
+    const colors        = ['#3d8bff', '#7f8cf5', '#3ecf8e', '#f2b54a']
 
     const pktInterval = setInterval(() => {
       const nodes = buildNodes()
@@ -162,13 +162,13 @@ export default function NetworkMap() {
         ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2)
         ctx.fillStyle = '#0c1420'; ctx.fill()
         ctx.strokeStyle = n.c; ctx.lineWidth = 1.8; ctx.stroke()
-        ctx.fillStyle   = '#dde4ef'
+        ctx.fillStyle   = '#e9edf3'
         ctx.font        = '10.5px Segoe UI'
         ctx.textAlign   = 'center'
         ctx.textBaseline = 'top'
         ctx.fillText(n.l, n.x, n.y + n.r + 6)
         if ('vendor' in n && n.vendor) {
-          ctx.fillStyle = '#4a6278'
+          ctx.fillStyle = '#8d99ad'
           ctx.font      = '9px Segoe UI'
           ctx.fillText(n.vendor.slice(0, 14), n.x, n.y + n.r + 18)
         }
@@ -190,39 +190,39 @@ export default function NetworkMap() {
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'14px' }}>
         <div style={{ fontSize:'15px', fontWeight:600 }}>
           Live Network Map
-          {lastScan && <span style={{ fontSize:'11px', color:'#4a6278', marginLeft:'10px' }}>Last scan: {lastScan}</span>}
+          {lastScan && <span style={{ fontSize:'11px', color:'#8d99ad', marginLeft:'10px' }}>Last scan: {lastScan}</span>}
         </div>
         <div style={{ display:'flex', gap:'8px' }}>
           <button onClick={fetchScan} disabled={scanning} style={{
             background: scanning ? 'rgba(16,217,138,.05)' : 'rgba(16,217,138,.1)',
             border:'1px solid rgba(16,217,138,.3)',
-            color:'#10d98a', borderRadius:'6px',
+            color:'#3ecf8e', borderRadius:'6px',
             padding:'5px 13px', cursor: scanning ? 'wait' : 'pointer',
             fontSize:'12px', fontWeight:600
           }}>
-            {scanning ? '⟳ Scanning...' : '⟳ Scan Now'}
+            {scanning ? 'Scanning...' : 'Scan Now'}
           </button>
           <button onClick={() => setShowQR(!showQR)} style={{
-            background:'rgba(0,229,255,.1)',
-            border:'1px solid rgba(0,229,255,.3)',
-            color:'#00e5ff', borderRadius:'6px',
+            background:'rgba(91,157,255,.1)',
+            border:'1px solid rgba(91,157,255,.3)',
+            color:'#3d8bff', borderRadius:'6px',
             padding:'5px 13px', cursor:'pointer',
             fontSize:'12px', fontWeight:600
           }}>
-            {showQR ? 'Hide QR' : '📱 VPN QR Code'}
+            {showQR ? 'Hide QR' : 'VPN QR Code'}
           </button>
         </div>
       </div>
 
       {/* Canvas */}
-      <div style={{ background:'#0b1019', border:'1px solid #141e2e', borderRadius:'11px', overflow:'hidden', marginBottom:'14px' }}>
+      <div style={{ background:'#111a2e', border:'1px solid #1e2a47', borderRadius:'6px', overflow:'hidden', marginBottom:'14px' }}>
         <canvas ref={canvasRef} style={{ display:'block', width:'100%' }} />
       </div>
 
       {/* Device table */}
       {devices.length > 0 && (
-        <div style={{ background:'#0b1019', border:'1px solid #141e2e', borderRadius:'11px', marginBottom:'14px', overflow:'hidden' }}>
-          <div style={{ padding:'12px 16px', borderBottom:'1px solid #141e2e', fontSize:'12px', fontWeight:600, color:'#4a6278' }}>
+        <div style={{ background:'#111a2e', border:'1px solid #1e2a47', borderRadius:'6px', marginBottom:'14px', overflow:'hidden' }}>
+          <div style={{ padding:'12px 16px', borderBottom:'1px solid #1e2a47', fontSize:'12px', fontWeight:600, color:'#8d99ad' }}>
             DISCOVERED DEVICES ({devices.length})
           </div>
           {devices.map((d, i) => (
@@ -232,9 +232,9 @@ export default function NetworkMap() {
               fontSize:'12px', alignItems:'center', gap:'12px'
             }}>
               <span style={{ fontSize:'16px' }}>{getDeviceIcon(d)}</span>
-              <span style={{ color:'#dde4ef', fontFamily:'monospace' }}>{d.ip}</span>
-              <span style={{ color:'#4a6278' }}>{d.mac || '—'}</span>
-              <span style={{ color:'#3a4e63' }}>{d.vendor || 'Unknown'}</span>
+              <span style={{ color:'#e9edf3', fontFamily:'monospace' }}>{d.ip}</span>
+              <span style={{ color:'#8d99ad' }}>{d.mac || '—'}</span>
+              <span style={{ color:'#75819a' }}>{d.vendor || 'Unknown'}</span>
             </div>
           ))}
         </div>
@@ -242,19 +242,19 @@ export default function NetworkMap() {
 
       {/* VPN QR */}
       {showQR && (
-        <div style={{ background:'#0b1019', border:'1px solid rgba(0,229,255,.3)', borderRadius:'11px', padding:'20px', marginBottom:'14px', display:'flex', gap:'24px', alignItems:'center' }}>
+        <div style={{ background:'#111a2e', border:'1px solid rgba(91,157,255,.3)', borderRadius:'6px', padding:'20px', marginBottom:'14px', display:'flex', gap:'24px', alignItems:'center' }}>
           <div style={{ background:'white', padding:'12px', borderRadius:'8px' }}>
             <QRCode value={CLIENT_CONF} size={160} />
           </div>
           <div>
-            <div style={{ fontSize:'14px', fontWeight:600, marginBottom:'8px' }}>📱 Connect Your Phone to PHANTOM VPN</div>
-            <div style={{ fontSize:'12px', color:'#4a6278', lineHeight:1.8 }}>
-              1. Install <span style={{ color:'#00e5ff' }}>WireGuard</span> on your phone<br/>
-              2. Tap <span style={{ color:'#00e5ff' }}>+</span> → Scan QR code<br/>
+            <div style={{ fontSize:'14px', fontWeight:600, marginBottom:'8px' }}>Connect Your Phone to PHANTOM VPN</div>
+            <div style={{ fontSize:'12px', color:'#8d99ad', lineHeight:1.8 }}>
+              1. Install <span style={{ color:'#3d8bff' }}>WireGuard</span> on your phone<br/>
+              2. Tap <span style={{ color:'#3d8bff' }}>+</span> → Scan QR code<br/>
               3. Toggle the tunnel ON<br/>
-              4. You are on PHANTOM VPN 🔒
+              4. You are on PHANTOM VPN 
             </div>
-            <div style={{ marginTop:'10px', fontSize:'11px', fontFamily:'monospace', color:'#fbbf24' }}>
+            <div style={{ marginTop:'10px', fontSize:'11px', fontFamily:'monospace', color:'#f2b54a' }}>
               Endpoint: 182.182.170.161:51820 · WireGuard
             </div>
           </div>
@@ -264,14 +264,14 @@ export default function NetworkMap() {
       {/* Stats */}
       <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:'11px' }}>
         {[
-          { label:'Devices Found',      value: devices.length || '—', color:'#00e5ff', sub:'on 192.168.1.0/24' },
-          { label:'Active Connections', value: devices.length > 0 ? `${devices.length} live` : '—', color:'#8b5cf6', sub:'nmap -sn scan' },
-          { label:'VPN Tunnel',         value:'ACTIVE', color:'#10d98a', sub:'Port 51820' },
+          { label:'Devices Found',      value: devices.length || '—', color:'#3d8bff', sub:'on 192.168.1.0/24' },
+          { label:'Active Connections', value: devices.length > 0 ? `${devices.length} live` : '—', color:'#7f8cf5', sub:'nmap -sn scan' },
+          { label:'VPN Tunnel',         value:'ACTIVE', color:'#3ecf8e', sub:'Port 51820' },
         ].map(s => (
-          <div key={s.label} style={{ background:'#0b1019', border:'1px solid #141e2e', borderRadius:'9px', padding:'14px' }}>
+          <div key={s.label} style={{ background:'#111a2e', border:'1px solid #1e2a47', borderRadius:'9px', padding:'14px' }}>
             <div style={{ fontSize:'22px', fontWeight:700, color:s.color }}>{s.value}</div>
-            <div style={{ fontSize:'11px', color:'#4a6278', marginTop:'2px' }}>{s.label}</div>
-            <div style={{ fontSize:'10px', color:'#3a4e63', marginTop:'4px' }}>{s.sub}</div>
+            <div style={{ fontSize:'11px', color:'#8d99ad', marginTop:'2px' }}>{s.label}</div>
+            <div style={{ fontSize:'10px', color:'#75819a', marginTop:'4px' }}>{s.sub}</div>
           </div>
         ))}
       </div>

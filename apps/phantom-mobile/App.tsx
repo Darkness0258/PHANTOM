@@ -4,6 +4,7 @@ import {
   StyleSheet, StatusBar, RefreshControl, TextInput
 } from 'react-native'
 import axios from 'axios'
+import { Ionicons } from '@expo/vector-icons'
 import * as Notifications from 'expo-notifications'
 
 const CORE_LOCAL = 'http://192.168.1.9:8000'
@@ -12,17 +13,17 @@ const AI_LOCAL   = 'http://192.168.1.9:8001'
 const AI_VPN     = 'http://10.8.0.1:8001'
 
 const C = {
-  bg:      '#070a10',
+  bg:      '#0a0f1d',
   bg2:     '#0c1118',
   card:    '#0f1520',
   border:  '#182436',
-  cyan:    '#00e5ff',
-  purple:  '#8b5cf6',
-  green:   '#10d98a',
-  yellow:  '#fbbf24',
-  red:     '#f43f5e',
-  text:    '#dde4ef',
-  muted:   '#4a6278',
+  cyan:    '#3d8bff',
+  purple:  '#7f8cf5',
+  green:   '#3ecf8e',
+  yellow:  '#f2b54a',
+  red:     '#f26d6d',
+  text:    '#e9edf3',
+  muted:   '#8d99ad',
 }
 
 Notifications.setNotificationHandler({
@@ -74,60 +75,51 @@ function getDeviceIcon(device: any): string {
 
 // ── SCREENS ──────────────────────────────────────
 function HomeScreen({ core }: { core: string }) {
-  const [status,  setStatus]  = useState('checking...')
-  const [devices, setDevices] = useState(0)
-  const [refresh, setRefresh] = useState(false)
   const [url,     setUrl]     = useState(core)
+  const [online,  setOnline]  = useState(false)
+  const [ai,      setAi]      = useState(false)
+  const [list,    setList]    = useState<any[]>([])
+  const [refresh, setRefresh] = useState(false)
+  const up = (u: string) => axios.get(u + '/health', { timeout: 3000 }).then(() => true, () => false)
 
   const load = async () => {
-    const activeUrl = await getCoreUrl()
-    setUrl(activeUrl)
-    try {
-      const r = await axios.get(activeUrl + '/health', { timeout: 3000 })
-      setStatus(r.data.status)
-      const d = await axios.get(activeUrl + '/devices', { timeout: 3000 })
-      setDevices(d.data.count || 0)
-    } catch { setStatus('offline') }
-    setRefresh(false)
+    const u = await getCoreUrl()
+    setUrl(u)
+    const [c, a] = await Promise.all([up(u), up(u.replace(':8000', ':8001'))])
+    const d = await axios.get(u + '/devices', { timeout: 3000 }).then(r => r.data.devices || [], () => [])
+    setOnline(c); setAi(a); setList(d); setRefresh(false)
   }
+  useEffect(() => { load(); const id = setInterval(load, 5000); return () => clearInterval(id) }, [])
 
-  useEffect(() => { load() }, [])
-
-  const stats = [
-    { label:'Core',    value: status.toUpperCase(), color: status==='ok'?C.green:C.red },
-    { label:'Devices', value: String(devices),       color: C.cyan   },
-    { label:'VPN',     value: 'ACTIVE',              color: C.green  },
-    { label:'Alerts',  value: '3',                   color: C.yellow },
-  ]
+  const hot = list.filter(d => d.cpu_usage > 80 || d.ram_percent > 85).length
+  const mean = (k: string) => list.length ? Math.round(list.reduce((n, d) => n + d[k], 0) / list.length) + '%' : '\u2014'
 
   return (
-    <ScrollView
-      style={s.screen}
-      refreshControl={<RefreshControl refreshing={refresh} onRefresh={() => { setRefresh(true); load() }} tintColor={C.cyan} />}
-    >
-      <Text style={s.pageTitle}>Network Overview</Text>
-      <Text style={{ color: C.muted, fontSize: 10, marginBottom: 12, fontFamily: 'monospace' }}>
-        {url === CORE_LOCAL ? '📡 Local WiFi' : '🔒 VPN Mode'} · {url}
-      </Text>
+    <ScrollView style={s.screen} refreshControl={<RefreshControl refreshing={refresh} onRefresh={() => { setRefresh(true); load() }} tintColor={C.cyan} />}>
+      <View style={{ backgroundColor:'#1d5fd6', borderRadius:16, padding:20, marginBottom:12 }}>
+        <Ionicons name={online ? 'shield-checkmark' : 'cloud-offline'} size={34} color="#fff" />
+        <Text style={{ color:'#fff', fontSize:24, fontWeight:'700', marginTop:10 }}>{!online ? 'Core is offline' : hot ? hot > 1 ? `${hot} devices need attention` : "1 device needs attention" : 'Network is healthy'}</Text>
+        <Text style={{ color:'#dbe7ff', fontSize:12, marginTop:4 }}>{url === CORE_LOCAL ? 'Local Wi-Fi' : 'VPN'} · {url}</Text>
+      </View>
       <View style={s.grid2}>
-        {stats.map(st => (
-          <View key={st.label} style={s.statCard}>
-            <Text style={[s.statVal, { color: st.color }]}>{st.value}</Text>
-            <Text style={s.statLabel}>{st.label}</Text>
-          </View>
+        {[['Devices', online ? String(list.length) : '\u2014'], ['Avg CPU', mean('cpu_usage')], ['Avg RAM', mean('ram_percent')]].map(([label, value]) => (
+          <View key={label} style={[s.statCard, { minWidth:'28%' }]}><Text style={s.statVal}>{value}</Text><Text style={s.statLabel}>{label}</Text></View>
         ))}
       </View>
+      {list.length > 0 && <View style={s.card}>
+        <Text style={s.cardTitle}>DEVICES</Text>
+        {list.map(d => <View key={d.id} style={{ marginBottom:10 }}>
+          <View style={{ flexDirection:'row', justifyContent:'space-between', marginBottom:4 }}><Text style={s.deviceName}>{d.name}</Text><Text style={s.rowSub}>CPU {Math.round(d.cpu_usage)}%</Text></View>
+          <View style={s.barBg}><View style={[s.barFill, { width:`${d.cpu_usage}%`, backgroundColor: d.cpu_usage > 80 ? C.yellow : C.cyan }]} /></View>
+        </View>)}
+      </View>}
       <View style={s.card}>
-        <Text style={s.cardTitle}>SERVICE STATUS</Text>
-        {[
-          { name:'phantom-core',  ok: status==='ok' },
-          { name:'phantom-ai',    ok: true },
-          { name:'phantom-agent', ok: true },
-        ].map(sv => (
-          <View key={sv.name} style={s.row}>
-            <View style={[s.dot, { backgroundColor: sv.ok ? C.green : C.red }]} />
-            <Text style={s.rowText}>{sv.name}</Text>
-            <Text style={[s.rowSub, { color: sv.ok ? C.green : C.red }]}>{sv.ok ? 'Running' : 'Offline'}</Text>
+        <Text style={s.cardTitle}>SERVICES</Text>
+        {([['phantom-core', online], ['phantom-ai', ai]] as const).map(([name, ok]) => (
+          <View key={name} style={s.row}>
+            <View style={[s.dot, { backgroundColor: ok ? C.green : C.red }]} />
+            <Text style={s.rowText}>{name}</Text>
+            <Text style={[s.rowSub, { color: ok ? C.green : C.red }]}>{ok ? 'Running' : 'Offline'}</Text>
           </View>
         ))}
       </View>
@@ -305,7 +297,7 @@ function VPNScreen() {
         </View>
         <Text style={[s.statVal, { color: connected ? C.green : C.muted, marginTop: 14 }]}>{connected ? 'CONNECTED' : 'DISCONNECTED'}</Text>
         <Text style={{ color: C.muted, fontSize: 12, marginTop: 4 }}>{connected ? '10.8.0.2 · WireGuard' : 'Tap to connect'}</Text>
-        <TouchableOpacity style={[s.vpnBtn, { backgroundColor: connected?'rgba(244,63,94,.15)':'rgba(0,229,255,.15)', borderColor: connected?C.red:C.cyan }]} onPress={() => setConnected(!connected)}>
+        <TouchableOpacity style={[s.vpnBtn, { backgroundColor: connected?'rgba(244,63,94,.15)':'rgba(91,157,255,.15)', borderColor: connected?C.red:C.cyan }]} onPress={() => setConnected(!connected)}>
           <Text style={{ color: connected ? C.red : C.cyan, fontWeight: '700', fontSize: 14 }}>{connected ? 'Disconnect' : 'Connect'}</Text>
         </TouchableOpacity>
       </View>
@@ -347,10 +339,10 @@ export default function App() {
   }
 
   const TABS = [
-    { id:'home',    label:'Home',    icon:'⌂' },
-    { id:'devices', label:'Devices', icon:'⊞' },
-    { id:'ai',      label:'AI',      icon:'◉' },
-    { id:'vpn',     label:'VPN',     icon:'🔒' },
+    { id:'home',    label:'Home',    icon:'home' },
+    { id:'devices', label:'Devices', icon:'hardware-chip' },
+    { id:'ai',      label:'AI',      icon:'chatbubble-ellipses' },
+    { id:'vpn',     label:'VPN',     icon:'shield-checkmark' },
   ]
 
   return (
@@ -365,7 +357,7 @@ export default function App() {
       <View style={s.tabBar}>
         {TABS.map(t => (
           <TouchableOpacity key={t.id} style={s.tabItem} onPress={() => setTab(t.id)}>
-            <Text style={{ fontSize: 20, opacity: tab===t.id ? 1 : 0.4 }}>{t.icon}</Text>
+            <Ionicons name={t.icon as any} size={22} color={tab===t.id ? C.cyan : C.muted} />
             <Text style={[s.tabLabel, { color: tab===t.id ? C.cyan : C.muted }]}>{t.label}</Text>
           </TouchableOpacity>
         ))}
@@ -379,10 +371,10 @@ const s = StyleSheet.create({
   pageTitle:       { color:C.text, fontSize:17, fontWeight:'700', marginBottom:8 },
   topbar:          { backgroundColor:C.bg2, borderBottomWidth:1, borderBottomColor:C.border, padding:14, flexDirection:'row', alignItems:'center', gap:8, paddingTop:50 },
   topbarTitle:     { color:C.text, fontSize:16, fontWeight:'800', letterSpacing:2, flex:1 },
-  card:            { backgroundColor:C.card, borderWidth:1, borderColor:C.border, borderRadius:11, padding:14, marginBottom:12 },
+  card:            { backgroundColor:C.card, borderWidth:1, borderColor:C.border, borderRadius:8, padding:16, marginBottom:12 },
   cardTitle:       { color:C.muted, fontSize:10, letterSpacing:1, marginBottom:10, textTransform:'uppercase' },
   grid2:           { flexDirection:'row', flexWrap:'wrap', gap:10, marginBottom:12 },
-  statCard:        { backgroundColor:C.card, borderWidth:1, borderColor:C.border, borderRadius:9, padding:14, flex:1, minWidth:'45%', alignItems:'center' },
+  statCard:        { backgroundColor:C.card, borderWidth:1, borderColor:C.border, borderRadius:8, padding:16, flex:1, minWidth:'45%', alignItems:'center' },
   statVal:         { fontSize:22, fontWeight:'700', color:C.cyan },
   statLabel:       { color:C.muted, fontSize:11, marginTop:3 },
   row:             { flexDirection:'row', alignItems:'center', paddingVertical:6, borderBottomWidth:1, borderBottomColor:C.border },
@@ -398,7 +390,7 @@ const s = StyleSheet.create({
   barBg:           { height:4, backgroundColor:C.border, borderRadius:2, overflow:'hidden' },
   barFill:         { height:4, borderRadius:2 },
   bubble:          { padding:10, borderRadius:10, marginBottom:8, maxWidth:'85%' },
-  bubbleUser:      { backgroundColor:'rgba(0,229,255,.1)', borderWidth:1, borderColor:'rgba(0,229,255,.25)', alignSelf:'flex-end' },
+  bubbleUser:      { backgroundColor:'rgba(91,157,255,.1)', borderWidth:1, borderColor:'rgba(91,157,255,.25)', alignSelf:'flex-end' },
   bubbleAI:        { backgroundColor:C.card, borderWidth:1, borderColor:C.border, alignSelf:'flex-start' },
   bubbleLabel:     { fontSize:9, textTransform:'uppercase', marginBottom:3 },
   bubbleText:      { color:C.text, fontSize:13, lineHeight:19 },
@@ -412,7 +404,7 @@ const s = StyleSheet.create({
   vpnBtn:          { marginTop:16, paddingHorizontal:32, paddingVertical:12, borderRadius:8, borderWidth:1 },
   tabSwitch:       { flexDirection:'row', backgroundColor:C.card, borderRadius:9, borderWidth:1, borderColor:C.border, marginBottom:12, overflow:'hidden' },
   tabSwitchBtn:    { flex:1, paddingVertical:10, alignItems:'center' },
-  tabSwitchActive: { backgroundColor:'rgba(0,229,255,.08)', borderBottomWidth:2, borderBottomColor:C.cyan },
+  tabSwitchActive: { backgroundColor:'rgba(91,157,255,.08)', borderBottomWidth:2, borderBottomColor:C.cyan },
   tabSwitchText:   { fontSize:12, fontWeight:'700' },
   scanBtn:         { backgroundColor:C.card, borderWidth:1, borderColor:'rgba(16,217,138,.3)', borderRadius:9, padding:12, marginBottom:12, flexDirection:'row', justifyContent:'space-between', alignItems:'center' },
 })

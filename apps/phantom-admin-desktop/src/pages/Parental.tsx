@@ -16,12 +16,12 @@ function Toggle({ on, onChange, loading }: { on: boolean; onChange: () => void; 
       width: '48px', height: '26px', borderRadius: '26px',
       cursor: loading ? 'wait' : 'pointer', flexShrink: 0,
       background: on ? 'rgba(244,63,94,.2)' : 'rgba(16,217,138,.15)',
-      border: '1px solid ' + (on ? '#f43f5e' : '#10d98a'),
+      border: '1px solid ' + (on ? '#f26d6d' : '#3ecf8e'),
       position: 'relative', transition: '.25s', opacity: loading ? 0.6 : 1
     }}>
       <div style={{
         position: 'absolute', width: '18px', height: '18px', borderRadius: '50%',
-        background: on ? '#f43f5e' : '#10d98a',
+        background: on ? '#f26d6d' : '#3ecf8e',
         top: '3px', left: on ? '26px' : '3px', transition: '.25s'
       }} />
     </div>
@@ -31,15 +31,15 @@ function Toggle({ on, onChange, loading }: { on: boolean; onChange: () => void; 
 function getIcon(name: string, mac: string): string {
   const n = name.toLowerCase()
   const m = mac.toLowerCase()
-  if (n.includes('grandfather') || (n.includes('grand') && n.includes('f'))) return '👴'
-  if (n.includes('grandmother') || (n.includes('grand') && n.includes('m'))) return '👵'
-  if (n.includes('father') || n.includes('dad')) return '👨'
-  if (n.includes('mother') || n.includes('mom')) return '👩'
-  if (n.includes('brother')) return '👦'
-  if (n.includes('sister'))  return '👧'
-  if (n.includes('tv') || m.includes('samsung')) return '📺'
-  if (n.includes('tablet') || n.includes('ipad')) return '📱'
-  return '📱'
+  if (n.includes('grandfather') || (n.includes('grand') && n.includes('f'))) return ''
+  if (n.includes('grandmother') || (n.includes('grand') && n.includes('m'))) return ''
+  if (n.includes('father') || n.includes('dad')) return ''
+  if (n.includes('mother') || n.includes('mom')) return ''
+  if (n.includes('brother')) return ''
+  if (n.includes('sister'))  return ''
+  if (n.includes('tv') || m.includes('samsung')) return ''
+  if (n.includes('tablet') || n.includes('ipad')) return ''
+  return ''
 }
 
 export default function Parental() {
@@ -98,32 +98,32 @@ export default function Parental() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
         <div style={{ fontSize: '15px', fontWeight: 600 }}>Parental Controls</div>
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-          {blocked > 0 && <span style={{ fontSize: '12px', color: '#f43f5e' }}>🚫 {blocked} blocked</span>}
+          {blocked > 0 && <span style={{ fontSize: '12px', color: '#f26d6d' }}>{blocked} blocked</span>}
           <button onClick={rescan} disabled={scanning} style={{
             background: 'rgba(16,217,138,.1)', border: '1px solid rgba(16,217,138,.3)',
-            color: '#10d98a', borderRadius: '6px', padding: '5px 12px',
+            color: '#3ecf8e', borderRadius: '6px', padding: '5px 12px',
             cursor: scanning ? 'wait' : 'pointer', fontSize: '12px', fontWeight: 600
           }}>
-            {scanning ? '⟳ Scanning...' : '⟳ Scan Network'}
+            {scanning ? 'Scanning...' : 'Scan Network'}
           </button>
         </div>
       </div>
 
       {/* Banner */}
-      <div style={{ background: 'rgba(0,229,255,.05)', border: '1px solid rgba(0,229,255,.15)', borderRadius: '9px', padding: '10px 16px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#10d98a' }} />
-        <span style={{ fontSize: '12px', color: '#4a6278' }}>
-          Auto-detects all devices on your network · Click ✏️ to rename · Toggle to block/allow internet
+      <div style={{ background: 'rgba(91,157,255,.05)', border: '1px solid rgba(91,157,255,.15)', borderRadius: '9px', padding: '10px 16px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#3ecf8e' }} />
+        <span style={{ fontSize: '12px', color: '#8d99ad' }}>
+          Auto-detects all devices on your network · Click Edit to rename · Toggle to block/allow internet
         </span>
       </div>
 
       {fetching ? (
-        <div style={{ color: '#4a6278', textAlign: 'center', padding: '40px' }}>Loading devices...</div>
+        <div style={{ color: '#8d99ad', textAlign: 'center', padding: '40px' }}>Loading devices...</div>
       ) : devices.length === 0 ? (
-        <div style={{ background: '#0b1019', border: '1px solid #141e2e', borderRadius: '11px', padding: '40px', textAlign: 'center' }}>
-          <div style={{ fontSize: '32px', marginBottom: '12px' }}>📡</div>
-          <div style={{ color: '#4a6278', marginBottom: '12px' }}>No devices found. Run a network scan first.</div>
-          <button onClick={rescan} style={{ background: 'rgba(0,229,255,.1)', border: '1px solid rgba(0,229,255,.3)', color: '#00e5ff', borderRadius: '6px', padding: '8px 20px', cursor: 'pointer', fontWeight: 600 }}>
+        <div style={{ background:'#111a2e', border: '1px solid #1e2a47', borderRadius:'6px', padding: '40px', textAlign: 'center' }}>
+          <div style={{ fontSize: '32px', marginBottom: '12px' }}></div>
+          <div style={{ color: '#8d99ad', marginBottom: '12px' }}>No devices found. Run a network scan first.</div>
+          <button onClick={rescan} style={{ background: 'rgba(91,157,255,.1)', border: '1px solid rgba(91,157,255,.3)', color: '#3d8bff', borderRadius: '6px', padding: '8px 20px', cursor: 'pointer', fontWeight: 600 }}>
             Scan Now
           </button>
         </div>
@@ -131,9 +131,9 @@ export default function Parental() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '12px', marginBottom: '16px' }}>
           {devices.map(device => (
             <div key={device.ip} style={{
-              background: '#0b1019',
-              border: `1px solid ${device.blocked ? 'rgba(244,63,94,.3)' : '#141e2e'}`,
-              borderRadius: '11px', padding: '14px',
+              background:'#111a2e',
+              border: `1px solid ${device.blocked ? 'rgba(244,63,94,.3)' : '#1e2a47'}`,
+              borderRadius:'6px', padding: '14px',
               transition: 'border-color .3s'
             }}>
               {/* Header */}
@@ -141,7 +141,7 @@ export default function Parental() {
                 <div style={{
                   width: '38px', height: '38px', borderRadius: '50%', flexShrink: 0,
                   background: device.blocked ? 'rgba(244,63,94,.15)' : 'rgba(16,217,138,.1)',
-                  border: `1px solid ${device.blocked ? '#f43f5e' : '#10d98a'}`,
+                  border: `1px solid ${device.blocked ? '#f26d6d' : '#3ecf8e'}`,
                   display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px'
                 }}>{getIcon(device.name, device.mac)}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -152,18 +152,18 @@ export default function Parental() {
                         value={newName}
                         onChange={e => setNewName(e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter') renameDevice(device.ip); if (e.key === 'Escape') setEditing(null) }}
-                        style={{ flex: 1, background: '#0c1420', border: '1px solid #00e5ff', borderRadius: '4px', color: '#dde4ef', padding: '2px 6px', fontSize: '11px' }}
+                        style={{ flex: 1, background: '#0c1420', border: '1px solid #3d8bff', borderRadius: '4px', color: '#e9edf3', padding: '2px 6px', fontSize: '11px' }}
                       />
-                      <button onClick={() => renameDevice(device.ip)} style={{ background: '#00e5ff', border: 'none', borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '11px', fontWeight: 700 }}>✓</button>
+                      <button onClick={() => renameDevice(device.ip)} style={{ background: '#3d8bff', border: 'none', borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '11px', fontWeight: 700 }}>✓</button>
                     </div>
                   ) : (
                     <div onClick={() => { setEditing(device.ip); setNewName(device.name) }}
-                      style={{ fontWeight: 600, fontSize: '12px', cursor: 'pointer', color: '#dde4ef' }}
+                      style={{ fontWeight: 600, fontSize: '12px', cursor: 'pointer', color: '#e9edf3' }}
                       title="Click to rename"
-                    >{device.name} ✏️</div>
+                    >{device.name} Edit</div>
                   )}
-                  <div style={{ fontSize: '10px', color: '#4a6278', fontFamily: 'monospace' }}>{device.ip}</div>
-                  {device.mac && <div style={{ fontSize: '9px', color: '#3a4e63', fontFamily: 'monospace' }}>{device.mac}</div>}
+                  <div style={{ fontSize: '10px', color: '#8d99ad', fontFamily: 'monospace' }}>{device.ip}</div>
+                  {device.mac && <div style={{ fontSize: '9px', color: '#75819a', fontFamily: 'monospace' }}>{device.mac}</div>}
                 </div>
               </div>
 
@@ -172,14 +172,14 @@ export default function Parental() {
                 padding: '5px 10px', borderRadius: '6px', marginBottom: '10px',
                 background: device.blocked ? 'rgba(244,63,94,.08)' : 'rgba(16,217,138,.08)',
                 border: `1px solid ${device.blocked ? 'rgba(244,63,94,.2)' : 'rgba(16,217,138,.2)'}`,
-                fontSize: '11px', color: device.blocked ? '#f43f5e' : '#10d98a', fontWeight: 600
+                fontSize: '11px', color: device.blocked ? '#f26d6d' : '#3ecf8e', fontWeight: 600
               }}>
-                {device.blocked ? '🚫 BLOCKED' : '✅ ALLOWED'}
+                {device.blocked ? 'BLOCKED' : '✅ ALLOWED'}
               </div>
 
               {/* Toggle */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '12px', color: '#4a6278' }}>{device.blocked ? 'Unblock' : 'Block'}</span>
+                <span style={{ fontSize: '12px', color: '#8d99ad' }}>{device.blocked ? 'Unblock' : 'Block'}</span>
                 <Toggle on={device.blocked} onChange={() => toggleBlock(device)} loading={loading[device.ip]} />
               </div>
             </div>
@@ -188,19 +188,19 @@ export default function Parental() {
       )}
 
       {/* Info */}
-      <div style={{ background: '#0b1019', border: '1px solid #141e2e', borderRadius: '11px', padding: '14px' }}>
-        <div style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '1px', color: '#3a4e63', marginBottom: '10px' }}>How It Works</div>
+      <div style={{ background:'#111a2e', border: '1px solid #1e2a47', borderRadius:'6px', padding: '14px' }}>
+        <div style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '1px', color: '#75819a', marginBottom: '10px' }}>How It Works</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '12px' }}>
           {[
-            { icon: '🔍', label: 'Auto Discovery',   sub: 'Finds all network devices' },
-            { icon: '🔥', label: 'Real Enforcement', sub: 'Windows Firewall rules'    },
-            { icon: '⚡', label: 'Instant Effect',   sub: 'No device restart needed'  },
-            { icon: '✏️', label: 'Rename Devices',   sub: 'Click name to customize'   },
+            { icon: '', label: 'Auto Discovery',   sub: 'Finds all network devices' },
+            { icon: '', label: 'Real Enforcement', sub: 'Windows Firewall rules'    },
+            { icon: '', label: 'Instant Effect',   sub: 'No device restart needed'  },
+            { icon: 'Edit', label: 'Rename Devices',   sub: 'Click name to customize'   },
           ].map(s => (
             <div key={s.label}>
               <div style={{ fontSize: '18px', marginBottom: '4px' }}>{s.icon}</div>
               <div style={{ fontSize: '12px', marginBottom: '2px' }}>{s.label}</div>
-              <div style={{ fontSize: '11px', color: '#4a6278' }}>{s.sub}</div>
+              <div style={{ fontSize: '11px', color: '#8d99ad' }}>{s.sub}</div>
             </div>
           ))}
         </div>
