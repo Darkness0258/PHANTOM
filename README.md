@@ -17,6 +17,12 @@
 
 ---
 
+## Overview
+
+**PHANTOM** is a full-stack network security and monitoring suite built for home and small-business networks. It combines a **Rust** core and agent for low-level network discovery and telemetry, a **FastAPI** cloud backend for authentication and AI analysis, an **Electron** desktop dashboard, and a **React Native (Expo)** mobile companion app.
+
+---
+
 ## Downloads
 
 | Platform | Download |
@@ -26,46 +32,61 @@
 
 ---
 
+## Screenshots
+
+| Desktop Admin | Mobile Companion |
+|:-------------:|:----------------:|
+| <img src="screenshots/home-desktop-sample-data.png" alt="PHANTOM Desktop Home" width="520" /> | <img src="screenshots/home-mobile-sample-data.png" alt="PHANTOM Mobile Home" width="220" /> |
+
+---
+
 ## Features
 
-- **Network Map** — Real-time visual map of all devices on your network
-- **Threat Detection** — Port scan, ARP spoof, and unknown device detection
-- **Desktop Agent** — Native Electron app with system tray support
-- **Mobile App** — Android companion for remote monitoring
-- **Parental Controls** — Per-device blocking and screen time management
-- **Phantom AI** — Groq-powered AI assistant for network analysis
+- **Network Map** — Real-time visual topology of every device connected to your network
+- **Threat Detection** — Port scan, ARP spoof, and unknown device alerting
+- **Desktop Agent** — Native Electron + React app with system tray integration and NSIS installer
+- **Mobile App** — Cross-platform React Native (Expo) companion with push notifications
+- **Parental Controls** — Per-device access blocking and screen time management
+- **Phantom AI** — Groq-powered AI assistant for analyzing network activity and alerts
+- **Rust System Services** — Lightweight `phantom-core` and `phantom-agent` services powered by Tokio
 
 ---
 
 ## Tech Stack
 
 | Layer | Technology |
-|-------|-----------|
-| Desktop | Electron + React + Vite |
-| Mobile | React Native + Expo |
-| Backend | Python FastAPI |
+|-------|------------|
+| Desktop | Electron 28 + React 18 + Vite 5 + TypeScript |
+| Mobile | React Native 0.81 + Expo 54 + TypeScript |
+| Backend API | Python FastAPI |
 | Database | Supabase (PostgreSQL) |
-| AI | Groq API (llama3-8b-8192) |
+| AI | Groq API (`llama3-8b-8192`) |
+| System Services | Rust (`phantom-core`, `phantom-agent`, Tokio) |
 | Backend Hosting | Hugging Face Spaces (Docker) |
 | Landing Page | Vercel |
-| System Services | Rust (phantom-core, phantom-agent) |
 
 ---
 
 ## Project Structure
 
-```
+```text
 PHANTOM/
 ├── apps/
-│   ├── phantom-admin-desktop/   # Electron desktop app
-│   └── phantom-mobile/          # React Native Android app
+│   ├── phantom-admin-desktop/   # Electron + React desktop app
+│   └── phantom-mobile/          # React Native (Expo) mobile app
 ├── services/
-│   ├── phantom-api/             # FastAPI backend
+│   ├── phantom-api/             # FastAPI backend service
 │   ├── phantom-core/            # Rust core service
-│   └── phantom-agent/           # Rust agent service
+│   └── phantom-agent/           # Rust network agent
+├── data/                        # Default configuration files
 ├── landing/                     # Vercel landing page
-├── installer/                   # Inno Setup installer
-└── scripts/                     # DDNS + firewall scripts
+├── installer/                   # Installer scripts and assets
+├── scripts/                     # DDNS and firewall helper scripts
+├── screenshots/                 # Desktop and mobile preview images
+├── PHANTOM-INSTALL.bat          # Windows setup helper
+├── PHANTOM-START.bat            # Windows launcher
+├── phantom-stop.bat             # Windows stop script
+└── PHANTOM-UNINSTALL.bat        # Windows uninstall helper
 ```
 
 ---
@@ -88,7 +109,15 @@ API Docs: `https://darkness592-phantom-api.hf.space/docs`
 
 ## Local Development
 
-### Backend
+### Prerequisites
+
+- **Node.js** 18+ and npm
+- **Python** 3.10+
+- **Rust** toolchain (`cargo`) for `phantom-core` and `phantom-agent`
+- **Expo CLI** / Android Studio (optional, for mobile builds)
+
+### 1. Backend (`phantom-api`)
+
 ```bash
 cd services/phantom-api
 pip install -r requirements.txt
@@ -96,23 +125,44 @@ cp .env.example .env  # Add your keys
 uvicorn main:app --reload
 ```
 
-### Desktop
+### 2. Desktop App (`phantom-admin-desktop`)
+
 ```bash
 cd apps/phantom-admin-desktop
 npm install
-npm run start  # Dev mode with hot reload
+npm run start          # Dev mode with Vite + Electron hot reload
+npm run electron:build # Build Windows NSIS installer into dist-electron/
 ```
 
-### Mobile
+### 3. Mobile App (`phantom-mobile`)
+
 ```bash
 cd apps/phantom-mobile
 npm install
 npx expo start
 ```
 
+### 4. Rust Services (`phantom-core` & `phantom-agent`)
+
+```bash
+# From repository root
+cargo build --release
+```
+
+### Windows Convenience Scripts
+
+At the repository root, batch scripts are provided for local Windows management:
+
+- `PHANTOM-INSTALL.bat` — Install dependencies / setup
+- `PHANTOM-START.bat` — Start PHANTOM services
+- `phantom-stop.bat` — Stop running PHANTOM processes
+- `PHANTOM-UNINSTALL.bat` — Remove local installation
+
 ---
 
 ## Environment Variables
+
+Create a `.env` file in `services/phantom-api/` (see `services/phantom-api/.env.example`):
 
 ```env
 SUPABASE_URL=https://your-project.supabase.co
