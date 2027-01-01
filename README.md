@@ -1,11 +1,19 @@
-# PHANTOM — Network Guardian
+<p align="center">
+  <img src="apps/phantom-admin-desktop/electron/phantom_icon_512.png" alt="PHANTOM Logo" width="160" />
+</p>
 
-> Real-time network monitoring, intrusion detection, and parental controls for your home and business.
+<h1 align="center">PHANTOM — Network Guardian</h1>
 
-[![Live Demo](https://img.shields.io/badge/Landing-Live-red?style=flat-square)](https://phantom-phantom-admin-desktop-58gfz3jp3.vercel.app)
-[![API Status](https://img.shields.io/badge/API-HuggingFace-yellow?style=flat-square)](https://darkness592-phantom-api.hf.space)
-[![Release](https://img.shields.io/github/v/release/Darkness0258/PHANTOM?style=flat-square)](https://github.com/Darkness0258/PHANTOM/releases)
-[![License](https://img.shields.io/badge/license-ISC-blue?style=flat-square)](LICENSE)
+<p align="center">
+  Real-time network monitoring, intrusion detection, and parental controls for your home and business.
+</p>
+
+<p align="center">
+  <a href="https://phantom-phantom-admin-desktop-58gfz3jp3.vercel.app"><img src="https://img.shields.io/badge/Landing-Live-red?style=flat-square" alt="Live Demo" /></a>
+  <a href="https://darkness592-phantom-api.hf.space"><img src="https://img.shields.io/badge/API-HuggingFace-yellow?style=flat-square" alt="API Status" /></a>
+  <a href="https://github.com/Darkness0258/PHANTOM/releases"><img src="https://img.shields.io/github/v/release/Darkness0258/PHANTOM?style=flat-square" alt="Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License" /></a>
+</p>
 
 ---
 
@@ -111,6 +119,12 @@ SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_KEY=your-anon-key
 GROQ_API_KEY=your-groq-key
 ```
+
+---
+
+## License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
 
 ---
 
